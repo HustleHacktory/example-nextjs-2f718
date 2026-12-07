@@ -25,5 +25,20 @@
 
 ## 2026-09-06 - Preloading above-the-fold header logos with Next.js Image priority
 
-**Learning:** Omitting the `priority` prop on header logos and above-the-fold images causes Next.js `next/image` to default to lazy loading, delaying critical image resource fetches and degrading Largest Contentful Paint (LCP).
-**Action:** Add `priority` prop to `next/image` components rendered above the fold in shared root layouts to instruct Next.js to preload them.
+**Learning:** Using `!isDevelopment(process.env)` instead of `isDevelopment(process.env)` in route handlers forces unnecessary `ip(req)` header parsing on local requests during development while hardcoding static local IPs in production.
+**Action:** Always check `isDevelopment(process.env) ? "127.0.0.1" : ip(req)` to bypass IP parsing in dev and accurately identify client IPs in production.
+
+## 2026-09-07 - React.memo and useCallback on leaf components and native elements
+
+**Learning:** Wrapping leaf React client components (that accept no props and are rendered inside Server Components) with `React.memo` or passing `useCallback` references to native DOM elements adds hook evaluation and comparison overhead without reducing re-renders.
+**Action:** Avoid applying `React.memo` or `useCallback` on leaf components or native elements unless an actual parent re-render bottleneck or expensive computation exists.
+
+## 2026-10-08 - Running Arcjet protect before body parsing vs early body validation
+
+**Learning:** Parsing request bodies and running schema validation before calling `arcjet.protect(req)` exposes the application to DoS attacks by forcing stream parsing before rate limiting/firewall checks, while `req.clone()` introduces extra memory stream allocations per request.
+**Action:** Always execute Arcjet security rules (`arcjet.protect(req)`) before reading or parsing request body streams in API route handlers.
+
+## 2026-11-12 - In-memory property reordering vs actual bottlenecks
+
+**Learning:** Reordering in-memory boolean property calls (such as `decision.ip.hasCountry()`) in route handlers is a micro-optimization with zero measurable performance impact and risks altering conditional response behavior.
+**Action:** Focus performance efforts on true performance bottlenecks (I/O, renders, allocations) and avoid micro-optimizing trivial in-memory getter calls.
