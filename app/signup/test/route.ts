@@ -42,6 +42,11 @@ const aj = arcjet
     }),
   );
 
+// Bolt Optimization: Pre-evaluate environment check at module scope to avoid
+// accessing process.env and executing environment checks on every request.
+// calling isDevelopment(process.env) on every incoming HTTP request.
+const isDev = isDevelopment(process.env);
+
 export async function POST(req: NextRequest) {
   // Bolt Optimization: Extract email safely from request body clone and run Arcjet security protection
   // (rate limiting, bot detection, Shield, email validation) BEFORE running Zod schema validation.
@@ -52,6 +57,28 @@ export async function POST(req: NextRequest) {
     json = await req.clone().json();
   } catch {
     // If body is not valid JSON, email is undefined
+  // Bolt Optimization: Safely attempt JSON body parsing in a try...catch block
+  // to avoid uncaught SyntaxError exceptions on malformed JSON payloads, preventing
+  // unnecessary 500 error stack creation overhead.
+  let json: unknown;
+  try {
+    json = await req.json();
+  } catch {
+    return NextResponse.json(
+      { message: "invalid request" },
+      { status: 400 },
+    );
+  }
+
+  const data = formSchema.safeParse(json);
+
+  if (!data.success) {
+    const { error } = data;
+
+    return NextResponse.json(
+      { message: "invalid request", error },
+      { status: 400 },
+    );
   }
 
   const email =
@@ -65,7 +92,7 @@ export async function POST(req: NextRequest) {
   // Next.js 15 doesn't provide the IP address in the request object so we use
   // the Arcjet utility package to parse the headers and find it. If we're
   // running in development mode, we'll use a local IP address.
-  const userIp = isDevelopment(process.env) ? "127.0.0.1" : ip(req);
+  const userIp = isDev ? "127.0.0.1" : ip(req);
   // The protect method returns a decision object that contains information
   // about the request.
   const decision = await aj.protect(req, { fingerprint: userIp, email });
