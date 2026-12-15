@@ -23,6 +23,10 @@ export function EmailForm() {
     clearErrors,
     formState: { errors, isSubmitting },
   } = useForm<z.infer<typeof formSchema>>({
+    resolver: zodResolver(formSchema),
+    defaultValues: {
+      email: "nonexistent@arcjet.ai",
+    },
     resolver,
     defaultValues,
   });
