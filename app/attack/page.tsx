@@ -10,6 +10,9 @@ export const metadata: Metadata = {
     "An example of Arcjet's attack protection for Next.js. Protect Next.js against SQL injection, cross-site scripting, and other attacks.",
 };
 
+// Bolt Optimization: Pre-instantiate static regular expression at module scope to avoid
+// re-compiling the regex and creating match array allocations on every request.
+const LOCALHOST_REGEX = /^(localhost|127\.0\.0\.1)(:\d+)?$/;
 // Bolt Optimization: Pre-allocate static RegExp instance at module scope to avoid
 // recreating RegExp closures on every request render pass.
 const LOCALHOST_REGEX = /^(localhost|127.0.0.1):\d+$/;
