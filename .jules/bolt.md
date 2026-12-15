@@ -1,9 +1,12 @@
+## 2026-08-23 - Derive state directly from props/hooks instead of useState + useEffect
+**Learning:** Storing derived state (such as theme-dependent SVG paths) in `useState` and setting it in `useEffect` on mount causes an unnecessary cascading re-render. Deriving the values directly during render removes the extra state and prevents redundant re-renders.
+**Action:** Inspect client components for `useState` + `useEffect` combinations that mirror external context/hook state, and replace them with direct render derivation.
 ## 2026-08-22 - Direct theme derivation vs useEffect state synchronization
 
 **Learning:** Syncing theme-dependent visual props into `useState` via `useEffect` causes an extra state update and cascading re-render cycle on component mount or theme changes.
 **Action:** Derive theme visual properties directly during render from `useTheme().resolvedTheme`.
 
-## 2026-08-22 - Pre-instantiating Arcjet rule clients vs per-request instantiation
+## 2026-08-28 - Custom comparison for React.memo with array literal props
 
 **Learning:** Calling `arcjet.withRule(...)` inside dynamic route handlers creates new Arcjet rule instances and client clones on every incoming HTTP request.
 **Action:** Pre-instantiate static Arcjet rule clients at module scope outside handler functions and select the pre-instantiated client at request time.
@@ -32,3 +35,17 @@
 
 **Learning:** Passing inline object literals for `defaultValues` inside React client form components allocates new objects on every render pass and breaks referential equality for `useForm` initial options.
 **Action:** Pre-instantiate static `defaultValues` objects at module scope outside component render bodies.
+## 2026-09-07 - React.memo and useCallback on leaf components and native elements
+
+**Learning:** Wrapping leaf React client components (that accept no props and are rendered inside Server Components) with `React.memo` or passing `useCallback` references to native DOM elements adds hook evaluation and comparison overhead without reducing re-renders.
+**Action:** Avoid applying `React.memo` or `useCallback` on leaf components or native elements unless an actual parent re-render bottleneck or expensive computation exists.
+
+## 2026-10-08 - Running Arcjet protect before body parsing vs early body validation
+
+**Learning:** Parsing request bodies and running schema validation before calling `arcjet.protect(req)` exposes the application to DoS attacks by forcing stream parsing before rate limiting/firewall checks, while `req.clone()` introduces extra memory stream allocations per request.
+**Action:** Always execute Arcjet security rules (`arcjet.protect(req)`) before reading or parsing request body streams in API route handlers.
+
+## 2026-11-12 - In-memory property reordering vs actual bottlenecks
+
+**Learning:** Reordering in-memory boolean property calls (such as `decision.ip.hasCountry()`) in route handlers is a micro-optimization with zero measurable performance impact and risks altering conditional response behavior.
+**Action:** Focus performance efforts on true performance bottlenecks (I/O, renders, allocations) and avoid micro-optimizing trivial in-memory getter calls.

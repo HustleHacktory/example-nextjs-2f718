@@ -6,9 +6,14 @@ import { useForm } from "react-hook-form";
 import { z } from "zod";
 import { formSchema } from "@/app/sensitive-info/schema";
 
-// Bolt Optimization: Pre-instantiate Zod resolver at module scope to avoid
-// recreating the resolver closure on every render pass and maintain stable reference.
+// Bolt Optimization: Pre-instantiate Zod resolver and defaultValues at module scope
+// to avoid recreating the resolver closure and default values object on every render pass,
+// maintaining stable references for react-hook-form.
 const resolver = zodResolver(formSchema);
+const defaultValues = {
+  supportMessage:
+    "I ordered a hat from your store and would like to request a refund. My credit card number is 4111111111111111 ",
+};
 
 // Bolt Optimization: Pre-instantiate defaultValues at module scope to avoid
 // object allocations on every render pass and provide a stable reference to useForm.
