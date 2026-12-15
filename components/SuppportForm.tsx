@@ -15,6 +15,13 @@ const defaultValues = {
     "I ordered a hat from your store and would like to request a refund. My credit card number is 4111111111111111 ",
 };
 
+// Bolt Optimization: Pre-instantiate defaultValues at module scope to avoid
+// object allocations on every render pass and provide a stable reference to useForm.
+const defaultValues = {
+  supportMessage:
+    "I ordered a hat from your store and would like to request a refund. My credit card number is 4111111111111111 ",
+};
+
 export function SupportForm() {
   // Used to navigate to the welcome page after a successful form submission.
   const router = useRouter();
