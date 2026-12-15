@@ -1,9 +1,12 @@
+## 2026-08-23 - Derive state directly from props/hooks instead of useState + useEffect
+**Learning:** Storing derived state (such as theme-dependent SVG paths) in `useState` and setting it in `useEffect` on mount causes an unnecessary cascading re-render. Deriving the values directly during render removes the extra state and prevents redundant re-renders.
+**Action:** Inspect client components for `useState` + `useEffect` combinations that mirror external context/hook state, and replace them with direct render derivation.
 ## 2026-08-22 - Direct theme derivation vs useEffect state synchronization
 
 **Learning:** Syncing theme-dependent visual props into `useState` via `useEffect` causes an extra state update and cascading re-render cycle on component mount or theme changes.
 **Action:** Derive theme visual properties directly during render from `useTheme().resolvedTheme`.
 
-## 2026-08-22 - Pre-instantiating Arcjet rule clients vs per-request instantiation
+## 2026-08-28 - Custom comparison for React.memo with array literal props
 
 **Learning:** Calling `arcjet.withRule(...)` inside dynamic route handlers creates new Arcjet rule instances and client clones on every incoming HTTP request.
 **Action:** Pre-instantiate static Arcjet rule clients at module scope outside handler functions and select the pre-instantiated client at request time.
@@ -24,10 +27,19 @@
 **Action:** Pre-instantiate static RegExp instances at module scope outside component render bodies or route handlers, and use `RegExp.prototype.test()` instead of `match()` for boolean checks.
 
 ## 2026-09-06 - Preloading above-the-fold header logos with Next.js Image priority
+## 2026-09-06 - Module-scope static environment evaluation vs per-request function calls in API route handlers
+
+**Learning:** Calling `isDevelopment(process.env)` inside dynamic API route handlers forces environment lookup and evaluation on every incoming HTTP request.
+**Action:** Pre-evaluate static environment checks like `isDevelopment(process.env)` at module scope outside request handler functions and reuse the boolean variable per request.
+## 2026-09-06 - Inverted isDevelopment checks in IP resolution vs local fallback
 
 **Learning:** Using `!isDevelopment(process.env)` instead of `isDevelopment(process.env)` in route handlers forces unnecessary `ip(req)` header parsing on local requests during development while hardcoding static local IPs in production.
 **Action:** Always check `isDevelopment(process.env) ? "127.0.0.1" : ip(req)` to bypass IP parsing in dev and accurately identify client IPs in production.
 
+## 2026-09-07 - Pre-instantiating defaultValues vs inline object literals in useForm
+
+**Learning:** Passing inline object literals for `defaultValues` inside React client form components allocates new objects on every render pass and breaks referential equality for `useForm` initial options.
+**Action:** Pre-instantiate static `defaultValues` objects at module scope outside component render bodies.
 ## 2026-09-07 - React.memo and useCallback on leaf components and native elements
 
 **Learning:** Wrapping leaf React client components (that accept no props and are rendered inside Server Components) with `React.memo` or passing `useCallback` references to native DOM elements adds hook evaluation and comparison overhead without reducing re-renders.
@@ -38,6 +50,14 @@
 **Learning:** Parsing request bodies and running schema validation before calling `arcjet.protect(req)` exposes the application to DoS attacks by forcing stream parsing before rate limiting/firewall checks, while `req.clone()` introduces extra memory stream allocations per request.
 **Action:** Always execute Arcjet security rules (`arcjet.protect(req)`) before reading or parsing request body streams in API route handlers.
 
+## 2026-10-09 - Fail-fast schema validation vs deferred Arcjet execution
+
+**Learning:** Deferring schema validation checks (`!data.success`) to execute async Arcjet protection calls first forces invalid request payloads to wait for async network/rule evaluation before returning 400 Bad Request, increasing latency on invalid request paths.
+**Action:** Maintain early exits/returns for synchronous input validation when schema parameters (e.g. email) are required for downstream rule evaluation, preserving the fail-fast pattern.
+## 2026-11-03 - Early decision denial checks before evaluating IP attributes
+
+**Learning:** Evaluating custom response logic (such as country or VPN checks) before `decision.isDenied()` forces unnecessary IP attribute lookups on blocked requests and creates potential security bypasses where denied bot/rate-limited requests return 200 OK responses.
+**Action:** Always check `decision.isDenied()` immediately after calling `arcjet.protect(req)` to allow blocked requests to exit early with 403/429 status codes before running optional IP location or VPN inspections.
 ## 2026-11-12 - In-memory property reordering vs actual bottlenecks
 
 **Learning:** Reordering in-memory boolean property calls (such as `decision.ip.hasCountry()`) in route handlers is a micro-optimization with zero measurable performance impact and risks altering conditional response behavior.

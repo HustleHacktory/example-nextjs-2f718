@@ -14,6 +14,12 @@ const defaultValues = {
   email: "nonexistent@arcjet.ai",
 };
 
+// Bolt Optimization: Pre-instantiate defaultValues at module scope to avoid
+// object allocations on every render pass and provide a stable reference to useForm.
+const defaultValues = {
+  email: "nonexistent@arcjet.ai",
+};
+
 export function EmailForm() {
   // Allows us to set an error message on the form.
   const {
@@ -23,6 +29,10 @@ export function EmailForm() {
     clearErrors,
     formState: { errors, isSubmitting },
   } = useForm<z.infer<typeof formSchema>>({
+    resolver: zodResolver(formSchema),
+    defaultValues: {
+      email: "nonexistent@arcjet.ai",
+    },
     resolver,
     defaultValues,
   });
