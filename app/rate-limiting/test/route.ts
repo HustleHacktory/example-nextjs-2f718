@@ -38,6 +38,7 @@ const ajGuest = aj.withRule(
 
 // Bolt Optimization: Pre-evaluate environment check at module scope to avoid
 // accessing process.env and executing environment checks on every request.
+// calling isDevelopment(process.env) on every incoming HTTP request.
 const isDev = isDevelopment(process.env);
 
 // Returns pre-instantiated rules depending on whether the session is present.

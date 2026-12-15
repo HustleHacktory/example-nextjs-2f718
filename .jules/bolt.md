@@ -26,6 +26,10 @@
 **Learning:** Calling `hostname?.match(/.../)` inside Next.js Server Components / route handlers re-compiles regular expressions and allocates match result arrays on every incoming HTTP request.
 **Action:** Pre-instantiate static RegExp instances at module scope outside component render bodies or route handlers, and use `RegExp.prototype.test()` instead of `match()` for boolean checks.
 
+## 2026-09-06 - Module-scope static environment evaluation vs per-request function calls in API route handlers
+
+**Learning:** Calling `isDevelopment(process.env)` inside dynamic API route handlers forces environment lookup and evaluation on every incoming HTTP request.
+**Action:** Pre-evaluate static environment checks like `isDevelopment(process.env)` at module scope outside request handler functions and reuse the boolean variable per request.
 ## 2026-09-06 - Inverted isDevelopment checks in IP resolution vs local fallback
 
 **Learning:** Using `!isDevelopment(process.env)` instead of `isDevelopment(process.env)` in route handlers forces unnecessary `ip(req)` header parsing on local requests during development while hardcoding static local IPs in production.
@@ -45,6 +49,10 @@
 **Learning:** Parsing request bodies and running schema validation before calling `arcjet.protect(req)` exposes the application to DoS attacks by forcing stream parsing before rate limiting/firewall checks, while `req.clone()` introduces extra memory stream allocations per request.
 **Action:** Always execute Arcjet security rules (`arcjet.protect(req)`) before reading or parsing request body streams in API route handlers.
 
+## 2026-10-09 - Fail-fast schema validation vs deferred Arcjet execution
+
+**Learning:** Deferring schema validation checks (`!data.success`) to execute async Arcjet protection calls first forces invalid request payloads to wait for async network/rule evaluation before returning 400 Bad Request, increasing latency on invalid request paths.
+**Action:** Maintain early exits/returns for synchronous input validation when schema parameters (e.g. email) are required for downstream rule evaluation, preserving the fail-fast pattern.
 ## 2026-11-03 - Early decision denial checks before evaluating IP attributes
 
 **Learning:** Evaluating custom response logic (such as country or VPN checks) before `decision.isDenied()` forces unnecessary IP attribute lookups on blocked requests and creates potential security bypasses where denied bot/rate-limited requests return 200 OK responses.
