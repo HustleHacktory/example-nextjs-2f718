@@ -12,7 +12,7 @@ export const dynamic = "force-dynamic";
 // Add rules to the base Arcjet instance outside of the handler function
 const aj = arcjet.withRule(
   // Shield detects suspicious behavior, such as SQL injection and cross-site
-  // scripting attacks. We want to run it on every request
+  // scripting attacks. We want to ru nit on every request
   shield({
     mode: "LIVE", // will block requests. Use "DRY_RUN" to log only
   }),
@@ -36,9 +36,32 @@ const ajGuest = aj.withRule(
   }),
 );
 
+// Bolt Optimization: Pre-evaluate environment check at module scope to avoid
+// accessing process.env and executing environment checks on every request.
+// calling isDevelopment(process.env) on every incoming HTTP request.
+const isDev = isDevelopment(process.env);
+
 // Returns pre-instantiated rules depending on whether the session is present.
+// Returns ad-hoc rules depending on whether the session is present. You could
+// inspect more details about the session to dynamically adjust the rate limit.
 function getClient(session: Session | null) {
-  return session?.user ? ajUser : ajGuest;
+  if (session?.user) {
+    return aj.withRule(
+      fixedWindow({
+        mode: "LIVE",
+        max: 5,
+        window: "60s",
+      }),
+    );
+  } else {
+    return aj.withRule(
+      fixedWindow({
+        mode: "LIVE",
+        max: 2,
+        window: "60s",
+      }),
+    );
+  }
 }
 
 export async function POST(req: NextRequest) {
@@ -55,6 +78,10 @@ export async function POST(req: NextRequest) {
   const fingerprint =
     session?.user?.id ??
     (isDevelopment(process.env) ? "127.0.0.1" : ip(req));
+  const userIp = isDev ? "127.0.0.1" : ip(req);
+
+  // Use the user ID if the user is logged in, otherwise use the IP address
+  const fingerprint = session?.user?.id ?? userIp;
 
   // The protect method returns a decision object that contains information
   // about the request.

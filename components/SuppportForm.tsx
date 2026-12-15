@@ -2,6 +2,7 @@
 
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useRouter } from "next/navigation";
+import { memo } from "react";
 import { useForm } from "react-hook-form";
 import { z } from "zod";
 import { formSchema } from "@/app/sensitive-info/schema";
@@ -15,12 +16,29 @@ const defaultValues = {
     "I ordered a hat from your store and would like to request a refund. My credit card number is 4111111111111111 ",
 };
 
-export function SupportForm() {
+// Bolt Optimization: Pre-instantiate defaultValues at module scope to avoid
+// object allocations on every render pass and provide a stable reference to useForm.
+const defaultValues = {
+  supportMessage:
+    "I ordered a hat from your store and would like to request a refund. My credit card number is 4111111111111111 ",
+};
+
+// Bolt Optimization: Wrap SupportForm with React.memo to prevent unnecessary re-renders
+// when parent components or layout state change.
+export const SupportForm = memo(function SupportForm() {
   // Used to navigate to the welcome page after a successful form submission.
   const router = useRouter();
 
   // Set up the form with the Zod schema and a resolver.
-  const form = useForm<z.infer<typeof formSchema>>({
+  // Bolt Optimization: Destructure useForm state directly to prevent property
+  // accesses through object references and disable the submit button during submission
+  // to avoid duplicate concurrent in-flight requests.
+  const {
+    register,
+    handleSubmit,
+    setError,
+    formState: { errors, isSubmitting },
+  } = useForm<z.infer<typeof formSchema>>({
     resolver,
     defaultValues,
   });
@@ -46,37 +64,37 @@ export function SupportForm() {
       const error = await result.json();
       const errorMessage = error?.message || statusText;
 
-      form.setError("root.serverError", {
+      setError("root.serverError", {
         message: `We couldn't submit the form: ${errorMessage}`,
       });
     }
   }
 
   return (
-    <form onSubmit={form.handleSubmit(onSubmit)} className="form">
+    <form onSubmit={handleSubmit(onSubmit)} className="form">
       <div className="form-field">
         <label className="form-label">
           Message
           <textarea
             placeholder="Please enter your message."
             className="form-textarea"
-            {...form.register("supportMessage")}
+            {...register("supportMessage")}
           />
         </label>
-        {form.formState.errors.supportMessage && (
-          <div className="form-error">
-            {form.formState.errors.supportMessage.message}
-          </div>
+        {errors.supportMessage && (
+          <div className="form-error">{errors.supportMessage.message}</div>
         )}
-        {form.formState.errors.root?.serverError && (
-          <div className="form-error">
-            {form.formState.errors.root.serverError.message}
-          </div>
+        {errors.root?.serverError && (
+          <div className="form-error">{errors.root.serverError.message}</div>
         )}
       </div>
-      <button type="submit" className="button-primary form-button">
-        Submit
+      <button
+        type="submit"
+        className="button-primary form-button"
+        disabled={isSubmitting}
+      >
+        {isSubmitting ? "Submitting..." : "Submit"}
       </button>
     </form>
   );
-}
+});
