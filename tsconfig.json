@@ -15,6 +15,7 @@
     "jsx": "preserve",
     "baseUrl": ".",
     "jsx": "react-jsx",
+    "baseUrl": ".",
     "paths": {
       "@/*": ["./*"]
     },
