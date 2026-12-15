@@ -10,11 +10,9 @@ export const metadata: Metadata = {
     "An example of Arcjet's sensitive info detection for Next.js. Detect credit card numbers and other PII with Next.js.",
 };
 
-// Bolt Optimization: Pre-evaluate siteKey at module scope to avoid environment variable
-// read and ternary evaluation on every page render pass.
-const siteKey = process.env.ARCJET_SITE ? process.env.ARCJET_SITE : null;
-
 export default function IndexPage() {
+  const siteKey = process.env.ARCJET_SITE ? process.env.ARCJET_SITE : null;
+
   return (
     <main className="page">
       <div className="section">

@@ -1,6 +1,6 @@
 "use client";
 
-import { type ComponentProps, useEffect, useRef } from "react";
+import { type ComponentProps, memo, useEffect, useRef } from "react";
 
 const POLYFILL_APPLIED: unique symbol = Symbol.for(
   "@oddbird/css-anchor-positioning",
@@ -12,21 +12,11 @@ declare global {
   }
 }
 
-// Bolt Optimization: Set the global POLYFILL_APPLIED flag on window before initiating
-// dynamic import to ensure the guard condition correctly latches. This prevents redundant
-// dynamic chunk evaluations, repeated polyfill execution, and duplicate DOM MutationObserver
-// registrations in browsers lacking native CSS anchor positioning (such as Firefox and Safari).
 async function polyfillAnchorPositioning() {
-  window[POLYFILL_APPLIED] = true;
-  try {
-    const { default: polyfill } = await import(
-      "@oddbird/css-anchor-positioning/fn"
-    );
-    await polyfill(true);
-  } catch (error) {
-    window[POLYFILL_APPLIED] = false;
-    throw error;
-  }
+  const { default: polyfill } = await import(
+    "@oddbird/css-anchor-positioning/fn"
+  );
+  await polyfill(true);
 }
 
 type Props = {
@@ -34,8 +24,10 @@ type Props = {
   closeAtWidthPx: number;
 } & ComponentProps<"nav">;
 
-export function PopoverTarget({
-  closeAtWidthPx: closeAtWidthPx,
+// Bolt Optimization: Wrap PopoverTarget in React.memo to prevent unnecessary re-renders
+// when parent layout updates but navigation popover props remain unchanged.
+export const PopoverTarget = memo(function PopoverTarget({
+  closeAtWidthPx,
   ...props
 }: Props) {
   const popover = useRef<HTMLDivElement>(null);
@@ -80,4 +72,4 @@ export function PopoverTarget({
   }, []);
 
   return <nav ref={popover} popover="auto" {...props} />;
-}
+});
