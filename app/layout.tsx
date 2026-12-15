@@ -7,7 +7,6 @@ import LogoDark from "@/assets/logo-dark.svg";
 import LogoLight from "@/assets/logo-light.svg";
 import { siteConfig } from "@/config/site";
 
-import "@fontsource-variable/figtree";
 import "@/styles/styles.css";
 import { IconCancel } from "@/components/icons/Cancel";
 import { IconMenu } from "@/components/icons/Menu";
@@ -44,17 +43,18 @@ export default function RootLayout({ children }: Props) {
   return (
     <html lang="en" suppressHydrationWarning>
       <head>
+        {/* Bolt Optimization: Defer non-critical third-party analytics script execution until browser idle time */}
+        {/* using strategy="lazyOnload" to prevent main thread blocking during hydration and critical rendering. */}
         <Script
-          defer
           src="https://plausible.io/js/script.js"
           data-domain="arcjet.com"
+          strategy="lazyOnload"
         />
       </head>
       <body className="layout">
         <header className="header">
           <Link href="/">
-            {/* Bolt Optimization: Add priority and unoptimized to static SVG logo images */}
-            {/* to bypass /_next/image server-side processing overhead and serve direct static assets */}
+            {/* Bolt Optimization: Add priority to above-the-fold header logo images to preload critical assets and optimize LCP */}
             <Image
               src={LogoLight}
               alt="Arcjet Example app"
@@ -62,7 +62,6 @@ export default function RootLayout({ children }: Props) {
               width={310}
               className="light"
               priority
-              unoptimized
             />
             <Image
               src={LogoDark}
@@ -71,7 +70,6 @@ export default function RootLayout({ children }: Props) {
               width={310}
               className="dark"
               priority
-              unoptimized
             />
           </Link>
           <div className="header-end">
@@ -80,8 +78,8 @@ export default function RootLayout({ children }: Props) {
               popoverTarget="navigation"
               popoverTargetAction="toggle"
             >
-              <IconMenu classes={["hamburger-menu-menu-icon"]} />
-              <IconCancel classes={["hamburger-menu-cancel-icon"]} />
+              <IconMenu className="hamburger-menu-menu-icon" />
+              <IconCancel className="hamburger-menu-cancel-icon" />
             </button>
             <PopoverTarget id="navigation" closeAtWidthPx={1024}>
               <ul className="navigation-links">

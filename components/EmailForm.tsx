@@ -2,7 +2,6 @@
 
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useRouter } from "next/navigation";
-import { memo } from "react";
 import { useForm } from "react-hook-form";
 import { z } from "zod";
 import { formSchema } from "@/app/signup/schema";
@@ -15,15 +14,7 @@ const defaultValues = {
   email: "nonexistent@arcjet.ai",
 };
 
-// Bolt Optimization: Pre-instantiate defaultValues at module scope to avoid
-// object allocations on every render pass and provide a stable reference to useForm.
-const defaultValues = {
-  email: "nonexistent@arcjet.ai",
-};
-
-// Bolt Optimization: Wrap EmailForm with React.memo to prevent unnecessary re-renders
-// when parent components or layout state change.
-export const EmailForm = memo(function EmailForm() {
+export function EmailForm() {
   // Allows us to set an error message on the form.
   const {
     register,
@@ -32,10 +23,6 @@ export const EmailForm = memo(function EmailForm() {
     clearErrors,
     formState: { errors, isSubmitting },
   } = useForm<z.infer<typeof formSchema>>({
-    resolver: zodResolver(formSchema),
-    defaultValues: {
-      email: "nonexistent@arcjet.ai",
-    },
     resolver,
     defaultValues,
   });
@@ -107,4 +94,4 @@ export const EmailForm = memo(function EmailForm() {
       </div>
     </form>
   );
-});
+}
