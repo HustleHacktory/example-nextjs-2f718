@@ -2,25 +2,37 @@
 
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useRouter } from "next/navigation";
+import { memo } from "react";
 import { useForm } from "react-hook-form";
 import { z } from "zod";
 import { formSchema } from "@/app/sensitive-info/schema";
 
-// Bolt Optimization: Pre-instantiate Zod resolver at module scope to avoid
-// recreating the resolver closure on every render pass and maintain stable reference.
+// Bolt Optimization: Pre-instantiate Zod resolver and defaultValues at module scope
+// to avoid recreating the resolver closure and default values object on every render pass,
+// maintaining stable references for react-hook-form.
 const resolver = zodResolver(formSchema);
+const defaultValues = {
+  supportMessage:
+    "I ordered a hat from your store and would like to request a refund. My credit card number is 4111111111111111 ",
+};
 
-export function SupportForm() {
+// Bolt Optimization: Pre-instantiate defaultValues at module scope to avoid
+// object allocations on every render pass and provide a stable reference to useForm.
+const defaultValues = {
+  supportMessage:
+    "I ordered a hat from your store and would like to request a refund. My credit card number is 4111111111111111 ",
+};
+
+// Bolt Optimization: Wrap SupportForm with React.memo to prevent unnecessary re-renders
+// when parent components or layout state change.
+export const SupportForm = memo(function SupportForm() {
   // Used to navigate to the welcome page after a successful form submission.
   const router = useRouter();
 
   // Set up the form with the Zod schema and a resolver.
   const form = useForm<z.infer<typeof formSchema>>({
     resolver,
-    defaultValues: {
-      supportMessage:
-        "I ordered a hat from your store and would like to request a refund. My credit card number is 4111111111111111 ",
-    },
+    defaultValues,
   });
 
   // Define a submit handler called when the form is submitted. It sends the
@@ -77,4 +89,4 @@ export function SupportForm() {
       </button>
     </form>
   );
-}
+});

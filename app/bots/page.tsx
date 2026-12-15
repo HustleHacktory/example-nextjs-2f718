@@ -9,8 +9,8 @@ export const metadata: Metadata = {
   description: "An example of Arcjet's bot protection for Next.js.",
 };
 
-// Bolt Optimization: Pre-instantiate static regular expression at module scope to avoid
-// re-compiling the regex and creating match array allocations on every request.
+// Bolt Optimization: Pre-allocate static RegExp instance at module scope to avoid
+// recreating RegExp closures on every request render pass.
 const LOCALHOST_REGEX = /^(localhost|127.0.0.1):\d+$/;
 
 // Bolt Optimization: Pre-evaluate siteKey at module scope to avoid environment variable
