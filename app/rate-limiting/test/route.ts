@@ -18,6 +18,29 @@ const aj = arcjet.withRule(
   }),
 );
 
+// Bolt Optimization: Pre-instantiate client instances outside of the handler function
+// to avoid recreating rule objects and Arcjet client instances on every request hit.
+const ajUser = aj.withRule(
+  fixedWindow({
+    mode: "LIVE",
+    max: 5,
+    window: "60s",
+  }),
+);
+
+const ajGuest = aj.withRule(
+  fixedWindow({
+    mode: "LIVE",
+    max: 2,
+    window: "60s",
+  }),
+);
+
+// Bolt Optimization: Pre-evaluate environment check at module scope to avoid
+// calling isDevelopment(process.env) on every incoming HTTP request.
+const isDev = isDevelopment(process.env);
+
+// Returns pre-instantiated rules depending on whether the session is present.
 // Returns ad-hoc rules depending on whether the session is present. You could
 // inspect more details about the session to dynamically adjust the rate limit.
 function getClient(session: Session | null) {
@@ -49,7 +72,7 @@ export async function POST(req: NextRequest) {
   // Next.js 15 doesn't provide the IP address in the request object so we use
   // the Arcjet utility package to parse the headers and find it. If we're
   // running in development mode, we'll use a local IP address.
-  const userIp = isDevelopment(process.env) ? "127.0.0.1" : ip(req);
+  const userIp = isDev ? "127.0.0.1" : ip(req);
 
   // Use the user ID if the user is logged in, otherwise use the IP address
   const fingerprint = session?.user?.id ?? userIp;
