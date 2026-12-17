@@ -33,7 +33,7 @@
     "@arcjet/next": "1.17.0",
     "@fontsource-variable/figtree": "5.3.1",
     "@fontsource/ibm-plex-mono": "5.3.2",
-    "@hookform/resolvers": "5.9.1",
+    "@hookform/resolvers": "7.0.16",
     "@nosecone/next": "1.17.0",
     "@oddbird/css-anchor-positioning": "0.10.2",
     "next": "16.5.1",
